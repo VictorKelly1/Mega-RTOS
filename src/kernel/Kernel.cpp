@@ -140,6 +140,7 @@ void Kernel::delay(uint16_t ms) {
 */
 void Kernel::scheduler()
 {
+    CriticalSection section;
     if (m_processCount < 1) return; 
 
     // Si el proceso actual no está bloqueado (por delay), lo pasamos a READY

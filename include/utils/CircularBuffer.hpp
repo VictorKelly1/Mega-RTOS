@@ -11,6 +11,7 @@
 #ifndef CIRCULAR_BUFFER_HPP
 #define CIRCULAR_BUFFER_HPP
 
+#include "kernel/CriticalSection.hpp"
 #include <stdint.h>
 
 /*
@@ -53,6 +54,7 @@ public:
      * @return true if an item was retrieved, false if the buffer is empty.
     */
     bool pop(T& item) {
+        CriticalSection section;
         if (isEmpty()) return false;
 
         item = m_buffer[m_tail];

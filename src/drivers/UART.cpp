@@ -6,6 +6,7 @@
 */
 
 #include "drivers/UART.hpp"
+#include "kernel/CriticalSection.hpp"
 #include "kernel/Kernel.hpp"
 
 // avoid static Singletons in AVR
@@ -23,7 +24,9 @@ extern "C" {
  * @param baudrate Desired bits per second.
 */
 void UART::init(uint32_t baudrate) {
-    uint16_t ubrr = (F_CPU / (16 * baudrate)) - 1;
+    //(16 000 000 + 76 800) / 153 600 = 104,67 = 104; menos 1 is UBRR = 103 (0x67).
+    //real speed: 16 000 000 / (16 · 104) = 9615 bps = 0,16 % over 9600.
+    uint16_t ubrr = (F_CPU + 8UL*baudrate) / (16UL*baudrate) - 1;
     UBRR0H = (uint8_t)(ubrr >> 8);
     UBRR0L = (uint8_t)ubrr;
 
@@ -31,7 +34,7 @@ void UART::init(uint32_t baudrate) {
     // RXEN0: enable reception
     // RXCIE0: enable interruption for complete reception 
     UCSR0B = (1 << RXEN0) | (1 << TXEN0) | (1 << RXCIE0);
-    UCSR0C = (3 << UCSZ00); // Format: 8 bits of data, 1 bit stop 
+    UCSR0C = (3 << UCSZ00); // Format: 8 bits of data, 1 bit stop   //UART 1 start/ 8 data/ 1 stop/ 1-2 idle 
 }
 
 /*
@@ -45,13 +48,13 @@ void UART::init(uint32_t baudrate) {
 char UART::readBlocking() {
     char data;
     
+    CriticalSection section;
     while (true) {
         if (m_rxBuffer.pop(data)) {
             return data;
         }
 
         m_waitingProcess = Kernel::getInstance().getCurrentProcess();
-        
         Kernel::getInstance().blockCurrentProcess();
     }
 }
@@ -63,7 +66,7 @@ char UART::readBlocking() {
  * @return char the received character.
 */
 void UART::write(char c) {
-    while (!(UCSR0A & (1 << UDRE0)));
+    while (!(UCSR0A & (1 << UDRE0)));   //flag 5(UDRE0) of UCSR0A (if register is NOT empty)
     UDR0 = c;
 }
 

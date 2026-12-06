@@ -39,7 +39,8 @@ public:
     
     Kernel(const Kernel&) = delete;
     Kernel& operator=(const Kernel&) = delete;
-
+    Kernel(Kernel&&) = delete;
+    Kernel& operator=(Kernel&&) = delete;
     //Func declarations
     void createTask(void (*taskFunction)(), uint8_t priority); 
     void start();

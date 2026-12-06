@@ -46,6 +46,11 @@ public:
         return instance;
     }
 
+    UART(const UART&) = delete;
+    UART& operator=(const UART&) = delete;
+    UART(UART&&) = delete;
+    UART& operator=(UART&&) = delete;
+
     void init(uint32_t baudrate);
 
     char readBlocking();

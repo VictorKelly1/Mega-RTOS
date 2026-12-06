@@ -87,7 +87,7 @@ void taskPrintB() {
 /**
  * TASK 6: Reactive Echo (Receiver)
  * Demonstrates Blocking I/O. This task stays BLOCKED and consumes NO CPU
- * until a character is received via UART, waking up instantly.
+ * until a character is received via UART waking up.
  */
 void taskEcho() {
     serialMutex.lock();
