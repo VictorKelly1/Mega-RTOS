@@ -96,7 +96,7 @@ void Kernel::delay(uint16_t ms) {
 
      
 
-    uint16_t remaining = ms / SYS_TICK_MS;
+    uint16_t remaining = ms / SYS_TICK_MS;  //convert miliseconds in ticks 
 
     {//Critical CriticalSection
         CriticalSection active;
@@ -129,7 +129,7 @@ void Kernel::delay(uint16_t ms) {
         }
     }//End of critical CriticalSection object active destroyed 
 
-    scheduler(); // switch context with "Yelding" 
+    scheduler(); // switch context or Yeld 
 }
 
 /*
@@ -143,7 +143,7 @@ void Kernel::scheduler()
     CriticalSection section;
     if (m_processCount < 1) return; 
 
-    // Si el proceso actual no está bloqueado (por delay), lo pasamos a READY
+    //if the current process is not delay-bocked i put ir on ready. 
     if (m_currentProcess->getState() == Process::State::RUNNING)
     {
         m_currentProcess->setState(Process::State::READY);
@@ -152,10 +152,10 @@ void Kernel::scheduler()
     uint8_t prevIndex = m_currentIndex;
     uint8_t nextIndex = prevIndex;
 
-    // Buscamos el siguiente proceso READY (siempre habrá al menos uno: la Idle Task)
+    // find the next ready process or idle task
     for (uint8_t index { 0 }; index < m_processCount; ++index)
     {
-        uint8_t candidate = (prevIndex + index + 1) % m_processCount;
+        uint8_t candidate = (prevIndex + index + 1) % m_processCount;  //similar operation of a ring buffer 
         
         if (m_PCB[candidate].getState() == Process::State::READY)
         {
@@ -164,7 +164,7 @@ void Kernel::scheduler()
         }
     }
 
-    // Si el siguiente es distinto al actual, cambiamos de contexto
+    // if the next is diferent of the current one. 
     if (nextIndex != prevIndex)
     {
         m_currentIndex = nextIndex;
@@ -180,7 +180,7 @@ void Kernel::scheduler()
     }
     else 
     {
-        // Si solo el actual está READY, sigue corriendo
+        // if only the current one is READY it keeps RUNNING
         m_currentProcess->setState(Process::State::RUNNING);
     }
 }
